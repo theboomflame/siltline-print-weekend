@@ -17,3 +17,33 @@
  update(false);
 })();
 
+
+const printDesk = document.querySelector("[data-print-desk]");
+if (printDesk) {
+  const dates = [...printDesk.querySelectorAll("[data-print-day]")];
+  const proofs = [...printDesk.querySelectorAll("[data-print-proof]")];
+  function showProof(current) {
+    dates.forEach(date => date.setAttribute("aria-pressed", String(current === date)));
+    proofs.forEach(proof => {
+      const active = proof.dataset.printProof === current.dataset.printDay;
+      proof.hidden = !active;
+      if (active && !window.matchMedia("(prefers-reduced-motion: reduce)").matches && proof.animate) {
+        proof.animate([{ clipPath: "inset(0 0 100% 0)", opacity: .4 }, { clipPath: "inset(0)", opacity: 1 }], { duration: 300, easing: "cubic-bezier(.25,.7,.35,1)" });
+      }
+    });
+  }
+  dates.forEach(date => {
+    date.setAttribute("role", "button");
+    date.addEventListener("click", event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      showProof(date);
+    });
+    date.addEventListener("keydown", event => {
+      if (event.key !== " ") return;
+      event.preventDefault();
+      showProof(date);
+    });
+  });
+  showProof(dates[0]);
+}
